@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Orbit</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F6F5FB;--card:#FFFFFF;--text:#17162B;--muted:#6E6B85;--line:#F0EEF7;--line2:#E2DFEE;
+  --soft:#ECEAF5;--accent:#5B3FE0;--accentSoft:#ECE8FF;--accentText:#4A2FD0;--danger:#C2332B;--ok:#1E7A45;
+  --ua-bg:#E6EEFF;--ua-fg:#2453C9;--ua-bar:#4C7BF0;
+  --gr-bg:#FFEDE0;--gr-fg:#A8480C;--gr-bar:#F08A3E;
+  --aso-bg:#E3F6EA;--aso-fg:#1E7A45;--aso-bar:#3DB26E;
+  --me-bg:#F0E9FF;--me-fg:#6B3FD1;--me-bar:#8F6AF0;
+}
+.dark{
+  --bg:#131219;--card:#1E1D28;--text:#F2F1F8;--muted:#A3A0B8;--line:#2A2936;--line2:#373546;
+  --soft:#2A2936;--accent:#8C74FF;--accentSoft:#2D2650;--accentText:#C8BCFF;--danger:#FF7A70;--ok:#5FD08F;
+  --ua-bg:#1F2A47;--ua-fg:#9DB8FF;--gr-bg:#3A2616;--gr-fg:#FFB27A;--aso-bg:#16331F;--aso-fg:#7FDBA2;--me-bg:#2D2346;--me-fg:#C3A8FF;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,sans-serif}
+button,input,textarea,select{font-family:inherit;color:inherit}
+button{cursor:pointer}
+#app{max-width:560px;margin:0 auto;min-height:100vh;padding:16px 16px 110px}
+h1{margin:4px 0 0;font-size:28px;font-weight:700;letter-spacing:-.02em}
+h2{font-size:16px;font-weight:700;margin:0}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.card{background:var(--card);border-radius:18px}
+.stats{display:flex;gap:8px;margin-top:12px}
+.stat{flex:1;background:var(--card);border-radius:14px;padding:10px 12px}
+.stat b{display:block;font-size:22px}
+.seg{display:flex;background:var(--soft);border-radius:12px;padding:3px;margin-top:16px}
+.seg button{flex:1;border:0;border-radius:10px;min-height:36px;font-size:14px;font-weight:600;background:transparent;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.chips{display:flex;gap:6px;margin-top:12px;overflow-x:auto;padding-bottom:2px}
+.chip{border:1.5px solid var(--line2);background:var(--card);color:var(--text);border-radius:999px;padding:0 14px;min-height:34px;font-size:13px;font-weight:500;white-space:nowrap}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.sec{display:flex;align-items:center;gap:8px;margin:20px 4px 8px}
+.count{font-size:12px;font-weight:600;color:var(--accentText);background:var(--accentSoft);border-radius:999px;padding:2px 8px}
+.row{display:flex;align-items:center;gap:4px;padding:4px 12px 4px 4px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.check{border:0;background:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ring{width:22px;height:22px;border-radius:50%;border:2px solid var(--line2);display:flex;align-items:center;justify-content:center}
+.ring.on{background:var(--accent);border-color:var(--accent)}
+.ring svg{opacity:0}.ring.on svg{opacity:1}
+.open{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:8px 0;border:0;background:none;text-align:left}
+.ttl{font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttl.done{color:var(--muted);text-decoration:line-through}
+.meta{display:flex;align-items:center;gap:8px;margin-top:5px;font-size:12px;color:var(--muted)}
+.tag{font-size:11px;font-weight:600;border-radius:6px;padding:3px 7px}
+.t-UA{background:var(--ua-bg);color:var(--ua-fg)}.t-Growth{background:var(--gr-bg);color:var(--gr-fg)}
+.t-ASO{background:var(--aso-bg);color:var(--aso-fg)}.t-Личное{background:var(--me-bg);color:var(--me-fg)}
+.date{font-size:12px;font-weight:500;color:var(--muted);white-space:nowrap}
+.late{color:var(--danger)}
+.empty{text-align:center;padding:40px 20px;color:var(--muted);font-size:14px}
+.fab{position:fixed;right:18px;bottom:92px;width:56px;height:56px;border-radius:18px;border:0;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(91,63,224,.35);z-index:5}
+nav{position:fixed;left:0;right:0;bottom:0;height:72px;background:var(--card);border-top:1px solid var(--line);display:flex;padding:6px 8px 12px;z-index:5}
+nav button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:500;color:var(--muted)}
+nav button.on{color:var(--accent);font-weight:600}
+.proj{display:block;width:100%;border:0;text-align:left;background:var(--card);border-radius:20px;padding:16px;margin-top:12px}
+.ava{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;flex-shrink:0}
+.bar{flex:1;height:6px;background:var(--soft);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:6px;border-radius:99px;background:var(--accent)}
+.board{display:flex;gap:10px;overflow-x:auto;margin:14px -16px 0;padding:0 16px 8px}
+.col{width:250px;flex-shrink:0;background:var(--soft);border-radius:18px;padding:10px;align-self:flex-start}
+.kcard{display:block;width:100%;text-align:left;border:0;background:var(--card);border-radius:14px;padding:12px;margin-top:8px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.btn{border:1px solid var(--line2);background:var(--card);border-radius:12px;padding:0 14px;min-height:40px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;width:100%;justify-content:center;min-height:50px;font-size:16px}
+.btn.danger{color:var(--danger)}
+.prop{display:flex;align-items:center;min-height:46px;font-size:14px;border-top:1px solid var(--line);gap:10px}
+.prop:first-child{border-top:0}
+.prop label{width:110px;color:var(--muted);flex-shrink:0}
+.prop select,.prop input{flex:1;min-width:0;border:0;background:transparent;font-size:14px;font-weight:500;padding:8px 0;outline:none}
+.field{width:100%;border:0;background:transparent;outline:none}
+.ttlinput{font-size:22px;font-weight:700;padding:6px 0;border-bottom:2px solid transparent}
+.ttlinput:focus{border-bottom-color:var(--accent)}
+textarea.field{resize:none;font-size:14px;line-height:1.5;padding:14px}
+.sub{display:flex;align-items:center;gap:8px;min-height:46px;border-top:1px solid var(--line)}
+.sub:first-of-type{border-top:0}
+.sub .x{border:0;background:none;color:var(--muted);width:36px;height:36px}
+.addrow{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:6px}
+.addrow input{flex:1;border:0;outline:none;background:transparent;font-size:14px;min-height:40px}
+.cm{display:flex;gap:10px;margin-top:10px}
+.bubble{flex:1;background:var(--card);border-radius:4px 16px 16px 16px;padding:10px 12px;font-size:14px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.composer{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 12px 14px;display:flex;gap:8px;z-index:5}
+.composer input{flex:1;border:1px solid var(--line2);background:var(--bg);border-radius:22px;height:44px;padding:0 16px;font-size:14px;outline:none}
+.send{width:44px;height:44px;border:0;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.pick button{border:1.5px solid var(--line2);background:var(--card);border-radius:10px;padding:0 14px;min-height:38px;font-size:14px;font-weight:500}
+.pick button.on{border-color:var(--accent);background:var(--accentSoft);color:var(--accentText);font-weight:600}
+.lbl{font-size:13px;font-weight:600;color:var(--muted);margin:16px 0 8px}
+.back{border:0;background:none;color:var(--accent);font-size:15px;font-weight:500;display:flex;align-items:center;gap:2px;min-height:40px;padding:0}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#17162B;color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" class="toast"></div>
+<script>
+(function () {
+  var tg = window.Telegram && window.Telegram.WebApp;
+  var inTG = !!(tg && tg.initData);
+  if (tg) { tg.ready(); tg.expand(); if (tg.colorScheme === 'dark') document.documentElement.classList.add('dark'); }
+  var useCloud = inTG && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9');
+
+  // ---------- storage ----------
+  var Store = {
+    set: function (k, v) {
+      var s = JSON.stringify(v);
+      if (s.length > 4000) { toast('Слишком длинно: сократи описание или комментарии'); return false; }
+      if (useCloud) tg.CloudStorage.setItem(k, s, function (e) { if (e) toast('Не сохранилось: ' + e); });
+      else localStorage.setItem('orbit_' + k, s);
+      return true;
+    },
+    del: function (k) {
+      if (useCloud) tg.CloudStorage.removeItem(k);
+      else localStorage.removeItem('orbit_' + k);
+    },
+    loadAll: function (cb) {
+      if (useCloud) {
+        tg.CloudStorage.getKeys(function (e, keys) {
+          if (e || !keys || !keys.length) return cb({});
+          tg.CloudStorage.getItems(keys, function (e2, vals) { cb(e2 ? {} : (vals || {})); });
+        });
+      } else {
+        var out = {};
+        for (var i = 0; i < localStorage.length; i++) {
+          var k = localStorage.key(i);
+          if (k.indexOf('orbit_') === 0) out[k.slice(6)] = localStorage.getItem(k);
+        }
+        cb(out);
+      }
+    }
+  };
+
+  // ---------- data ----------
+  var DIRS = ['UA', 'Growth', 'ASO', 'Личное'];
+  var BAR = { UA: 'var(--ua-bar)', Growth: 'var(--gr-bar)', ASO: 'var(--aso-bar)', 'Личное': 'var(--me-bar)' };
+  var DCLS = { UA: 'ua', Growth: 'gr', ASO: 'aso', 'Личное': 'me' };
+  var STATUSES = [['backlog', 'Бэклог', '#9A97AE'], ['progress', 'В работе', '#F0A93E'], ['wait', 'Жду', '#4C7BF0'], ['review', 'На проверке', '#8F6AF0'], ['done', 'Выполнено', '#3DB26E']];
+  var PRIOS = [['high', 'Высокий'], ['mid', 'Средний'], ['low', 'Низкий']];
+  var PRANK = { high: 1, mid: 2, low: 3 };
+  var D = { projects: [], tasks: [], meta: { seeded: false } };
+
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function saveTask(t) { return Store.set('t_' + t.id, t); }
+  function saveProjects() { Store.set('projects', D.projects); }
+  function seed() {
+    D.projects = [{ id: 'p1', name: 'Тест креативов', dir: 'UA', due: addDays(7) }];
+    D.tasks = [{
+      id: uid(), title: 'Запустить тест креативов', projectId: 'p1', dir: 'UA', prio: 'high', status: 'progress', due: addDays(0),
+      desc: 'Пример задачи. Сравнить три концепции, основная метрика CPI. Удали её, когда разберёшься.', wait: '',
+      subs: [{ id: 's1', title: 'Подготовить баннеры', done: true }, { id: 's2', title: 'Настроить кампанию', done: false }, { id: 's3', title: 'Проверить события', done: false }],
+      comments: [{ id: 'c1', who: 'Orbit', text: 'Так выглядят комментарии. Пиши сюда заметки по ходу задачи.', ts: Date.now() }],
+      created: Date.now()
+    }];
+    saveProjects(); D.tasks.forEach(saveTask);
+    D.meta.seeded = true; Store.set('meta', D.meta);
+  }
+
+  // ---------- dates ----------
+  function today() { var d = new Date(); d.setHours(0, 0, 0, 0); return d; }
+  function parse(s) { if (!s) return null; var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function diff(s) { var d = parse(s); return d ? Math.round((d - today()) / 864e5) : null; }
+  var MON = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+  function dueLabel(s) {
+    var n = diff(s); if (n === null) return '';
+    if (n === 0) return 'Сегодня'; if (n === 1) return 'Завтра'; if (n === -1) return 'Вчера';
+    var d = parse(s); return d.getDate() + ' ' + MON[d.getMonth()];
+  }
+  function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function addDays(n) { var d = today(); d.setDate(d.getDate() + n); return iso(d); }
+
+  // ---------- ui state ----------
+  var S = { stack: [{ v: 'home' }], seg: 'week', dir: 'all', projView: 'board', draft: null };
+  function cur() { return S.stack[S.stack.length - 1]; }
+  function go(v) { S.stack.push(v); render(); window.scrollTo(0, 0); }
+  function back() { if (S.stack.length > 1) { S.stack.pop(); render(); } }
+  function tab(v) { S.stack = [{ v: v }]; render(); window.scrollTo(0, 0); }
+  function haptic(t) { try { tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred(t || 'light'); } catch (e) {} }
+  function toast(m) { var el = document.getElementById('toast'); el.textContent = m; el.classList.add('show'); clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove('show'); }, 2200); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function task(id) { return D.tasks.find(function (t) { return t.id === id; }); }
+  function proj(id) { return D.projects.find(function (p) { return p.id === id; }); }
+
+  var IC = {
+    check: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
+    subs: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>',
+    com: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>',
+    plus: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>',
+    tasks: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 12l3 3 5-6"/></svg>',
+    folder: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+    back: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 6l-6 6 6 6"/></svg>',
+    send: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>',
+    x: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    chev: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>'
+  };
+
+  // ---------- pieces ----------
+  function taskRow(t) {
+    var done = t.status === 'done';
+    var subDone = t.subs.filter(function (s) { return s.done; }).length;
+    var n = diff(t.due);
+    var late = !done && n !== null && n < 0;
+    return '<div class="row">' +
+      '<button class="check" data-a="toggle" data-id="' + t.id + '" aria-label="Выполнено"><span class="ring ' + (done ? 'on' : '') + '">' + IC.check + '</span></button>' +
+      '<button class="open" data-a="task" data-id="' + t.id + '"><div style="flex:1;min-width:0">' +
+      '<div class="ttl ' + (done ? 'done' : '') + '">' + esc(t.title) + '</div>' +
+      '<div class="meta"><span class="tag t-' + t.dir + '">' + t.dir + '</span>' +
+      (t.subs.length ? '<span style="display:flex;gap:3px;align-items:center">' + IC.subs + subDone + '/' + t.subs.length + '</span>' : '') +
+      (t.comments.length ? '<span style="display:flex;gap:3px;align-items:center">' + IC.com + t.comments.length + '</span>' : '') +
+      (t.status === 'wait' ? '<span>жду</span>' : '') +
+      '</div></div><div class="date ' + (late ? 'late' : '') + '">' + dueLabel(t.due) + '</div></button></div>';
+  }
+  function navHtml(active) {
+    return '<nav><button data-a="tab" data-v="home" class="' + (active === 'home' ? 'on' : '') + '">' + IC.tasks + 'Задачи</button>' +
+      '<button data-a="tab" data-v="projects" class="' + (active === 'projects' ? 'on' : '') + '">' + IC.folder + 'Проекты</button></nav>' +
+      '<button class="fab" data-a="new" aria-label="Создать задачу">' + IC.plus + '</button>';
+  }
+  function sortTasks(a, b) {
+    var da = a.due ? diff(a.due) : 9999, db = b.due ? diff(b.due) : 9999;
+    return da - db || (PRANK[a.prio] - PRANK[b.prio]);
+  }
+
+  // ---------- views ----------
+  function vHome() {
+    var list = D.tasks.filter(function (t) { return S.dir === 'all' || t.dir === S.dir; });
+    var open = list.filter(function (t) { return t.status !== 'done'; });
+    var groups = { late: [], today: [], week: [], later: [], nodate: [], done: [] };
+    open.forEach(function (t) {
+      var n = diff(t.due);
+      if (n === null) groups.nodate.push(t); else if (n < 0) groups.late.push(t); else if (n === 0) groups.today.push(t); else if (n <= 7) groups.week.push(t); else groups.later.push(t);
+    });
+    groups.done = list.filter(function (t) { return t.status === 'done'; });
+    var show = { today: ['late', 'today'], week: ['late', 'today', 'week'], all: ['late', 'today', 'week', 'later', 'nodate', 'done'] }[S.seg];
+    var names = { late: 'Просрочено', today: 'Сегодня', week: 'На этой неделе', later: 'Позже', nodate: 'Без срока', done: 'Выполнено' };
+    var body = '';
+    show.forEach(function (k) {
+      var arr = groups[k].sort(sortTasks); if (!arr.length) return;
+      body += '<div class="sec"><h2' + (k === 'late' ? ' style="color:var(--danger)"' : '') + '>' + names[k] + '</h2><span class="count">' + arr.length + '</span></div><div class="card">' + arr.map(taskRow).join('') + '</div>';
+    });
+    if (!body) body = '<div class="empty">Здесь пусто. Нажми «+», чтобы добавить задачу.</div>';
+    var d = new Date();
+    var dayNames = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
+    var MONF = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+    var all = D.tasks;
+    var cToday = all.filter(function (t) { return t.status !== 'done' && diff(t.due) === 0; }).length;
+    var cLate = all.filter(function (t) { return t.status !== 'done' && t.due && diff(t.due) < 0; }).length;
+    var cDone = all.filter(function (t) { return t.status === 'done'; }).length;
+    return '<div class="muted" style="font-size:13px">' + dayNames[d.getDay()] + ', ' + d.getDate() + ' ' + MONF[d.getMonth()] + '</div><h1>Мои задачи</h1>' +
+      '<div class="stats"><div class="stat"><b>' + cToday + '</b><span class="small muted">на сегодня</span></div>' +
+      '<div class="stat"><b style="color:' + (cLate ? 'var(--danger)' : 'inherit') + '">' + cLate + '</b><span class="small muted">просрочено</span></div>' +
+      '<div class="stat"><b style="color:var(--ok)">' + cDone + '</b><span class="small muted">сделано</span></div></div>' +
+      '<div class="seg">' + [['today', 'Сегодня'], ['week', 'Неделя'], ['all', 'Все']].map(function (x) { return '<button data-a="seg" data-v="' + x[0] + '" class="' + (S.seg === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="chips">' + ['all'].concat(DIRS).map(function (x) { return '<button class="chip ' + (S.dir === x ? 'on' : '') + '" data-a="dir" data-v="' + x + '">' + (x === 'all' ? 'Все' : x) + '</button>'; }).join('') + '</div>' +
+      body + navHtml('home');
+  }
+  function projStats(p) {
+    var ts = D.tasks.filter(function (t) { return t.projectId === p.id; });
+    var done = ts.filter(function (t) { return t.status === 'done'; }).length;
+    return { total: ts.length, done: done, open: ts.length - done, pct: ts.length ? Math.round(done / ts.length * 100) : 0 };
+  }
+  function vProjects() {
+    var cards = D.projects.map(function (p) {
+      var s = projStats(p);
+      return '<button class="proj" data-a="project" data-id="' + p.id + '"><div style="display:flex;align-items:center;gap:12px">' +
+        '<div class="ava t-' + p.dir + '">' + esc(p.name.slice(0, 2).toUpperCase()) + '</div>' +
+        '<div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:600">' + esc(p.name) + '</div>' +
+        '<div class="meta"><span class="tag t-' + p.dir + '">' + p.dir + '</span>' + (p.due ? '<span>до ' + dueLabel(p.due) + '</span>' : '') + '</div></div>' +
+        '<span class="muted">' + IC.chev + '</span></div>' +
+        '<div style="display:flex;align-items:center;gap:10px;margin-top:14px"><div class="bar"><i style="width:' + s.pct + '%;background:' + BAR[p.dir] + '"></i></div><span class="small" style="font-weight:600;width:34px;text-align:right">' + s.pct + '%</span></div>' +
+        '<div class="small muted" style="margin-top:8px">' + s.open + ' открыто · ' + s.done + ' готово</div></button>';
+    }).join('');
+    return '<div style="display:flex;align-items:flex-end;justify-content:space-between"><div><div class="muted" style="font-size:13px">' + D.projects.length + ' проекта</div><h1>Проекты</h1></div>' +
+      '<button class="btn" data-a="newproj" style="background:var(--accentSoft);color:var(--accentText);border:0">+ Проект</button></div>' +
+      (cards || '<div class="empty">Проектов пока нет</div>') + navHtml('projects');
+  }
+  function vProject(id) {
+    var p = proj(id); if (!p) return vProjects();
+    var s = projStats(p);
+    var ts = D.tasks.filter(function (t) { return t.projectId === id; }).sort(sortTasks);
+    var content;
+    if (S.projView === 'board') {
+      content = '<div class="board">' + STATUSES.map(function (st) {
+        var arr = ts.filter(function (t) { return t.status === st[0]; });
+        return '<div class="col"><div style="display:flex;align-items:center;gap:8px;padding:4px"><span class="dot" style="background:' + st[2] + '"></span><b style="font-size:14px">' + st[1] + '</b><span class="small muted">' + arr.length + '</span></div>' +
+          arr.map(function (t) {
+            var sd = t.subs.filter(function (x) { return x.done; }).length;
+            return '<button class="kcard" data-a="task" data-id="' + t.id + '"><span class="tag t-' + t.dir + '">' + PRIOS.find(function (x) { return x[0] === t.prio; })[1] + '</span>' +
+              '<div style="font-size:14px;font-weight:600;margin-top:8px;line-height:1.35">' + esc(t.title) + '</div>' +
+              '<div class="meta">' + (t.due ? '<span class="' + (diff(t.due) < 0 && t.status !== 'done' ? 'late' : '') + '">' + dueLabel(t.due) + '</span>' : '') + (t.subs.length ? '<span>' + IC.subs + ' ' + sd + '/' + t.subs.length + '</span>' : '') + '</div></button>';
+          }).join('') +
+          '<button class="kcard" data-a="new" data-proj="' + id + '" data-st="' + st[0] + '" style="background:transparent;color:var(--muted);font-weight:500">+ Добавить</button></div>';
+      }).join('') + '</div>';
+    } else {
+      content = ts.length ? '<div class="card" style="margin-top:14px">' + ts.map(taskRow).join('') + '</div>' : '<div class="empty">В проекте пока нет задач</div>';
+    }
+    return '<button class="back" data-a="back">' + IC.back + 'Проекты</button>' +
+      '<div style="display:flex;align-items:center;gap:12px;margin-top:8px"><div class="ava t-' + p.dir + '">' + esc(p.name.slice(0, 2).toUpperCase()) + '</div>' +
+      '<div style="flex:1;min-width:0"><h1 style="font-size:21px;margin:0">' + esc(p.name) + '</h1><div class="small muted" style="margin-top:3px">' + p.dir + (p.due ? ' · до ' + dueLabel(p.due) : '') + ' · ' + s.total + ' задач</div></div></div>' +
+      '<div style="display:flex;align-items:center;gap:10px;margin-top:14px"><div class="bar"><i style="width:' + s.pct + '%;background:' + BAR[p.dir] + '"></i></div><span class="small" style="font-weight:600">' + s.pct + '%</span></div>' +
+      '<div class="seg">' + [['board', 'Доска'], ['list', 'Список']].map(function (x) { return '<button data-a="pview" data-v="' + x[0] + '" class="' + (S.projView === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+      content +
+      '<div style="margin-top:24px;display:flex;gap:8px"><button class="btn danger" data-a="delproj" data-id="' + id + '">Удалить проект</button></div>' +
+      '<button class="fab" style="bottom:24px" data-a="new" data-proj="' + id + '" aria-label="Создать задачу">' + IC.plus + '</button>';
+  }
+  function opts(list, val) { return list.map(function (x) { return '<option value="' + esc(x[0]) + '"' + (x[0] === val ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join(''); }
+  function vTask(id) {
+    var t = task(id); if (!t) return vHome();
+    var sd = t.subs.filter(function (x) { return x.done; }).length;
+    var pct = t.subs.length ? Math.round(sd / t.subs.length * 100) : 0;
+    var p = proj(t.projectId);
+    return '<button class="back" data-a="back">' + IC.back + 'Назад</button>' +
+      (p ? '<div class="small" style="color:var(--accent);font-weight:500;margin-top:6px">' + esc(p.name) + '</div>' : '') +
+      '<label class="sr" for="ttl">Название</label><textarea id="ttl" class="field ttlinput" rows="2" data-f="title" data-id="' + id + '">' + esc(t.title) + '</textarea>' +
+      '<button class="btn" data-a="toggle" data-id="' + id + '" style="margin-top:8px;' + (t.status === 'done' ? 'background:var(--aso-bg);color:var(--ok);border-color:transparent' : '') + '">✓ ' + (t.status === 'done' ? 'Выполнено' : 'Завершить задачу') + '</button>' +
+      '<div class="card" style="padding:4px 14px;margin-top:14px">' +
+      '<div class="prop"><label for="f-st">Статус</label><select id="f-st" data-f="status" data-id="' + id + '">' + opts(STATUSES, t.status) + '</select></div>' +
+      '<div class="prop"><label for="f-dir">Направление</label><select id="f-dir" data-f="dir" data-id="' + id + '">' + opts(DIRS.map(function (d) { return [d, d]; }), t.dir) + '</select></div>' +
+      '<div class="prop"><label for="f-due">Дедлайн</label><input id="f-due" type="date" value="' + (t.due || '') + '" data-f="due" data-id="' + id + '"></div>' +
+      '<div class="prop"><label for="f-pr">Приоритет</label><select id="f-pr" data-f="prio" data-id="' + id + '">' + opts(PRIOS, t.prio) + '</select></div>' +
+      '<div class="prop"><label for="f-pj">Проект</label><select id="f-pj" data-f="projectId" data-id="' + id + '"><option value="">Без проекта</option>' + opts(D.projects.map(function (x) { return [x.id, x.name]; }), t.projectId) + '</select></div>' +
+      '<div class="prop"><label for="f-w">Жду от кого</label><input id="f-w" value="' + esc(t.wait) + '" placeholder="Например, дизайнер" data-f="wait" data-id="' + id + '"></div>' +
+      '</div>' +
+      '<div class="sec"><h2>Описание</h2></div><div class="card"><label class="sr" for="f-desc">Описание</label><textarea id="f-desc" class="field" rows="3" placeholder="Детали, ссылки, критерий готово" data-f="desc" data-id="' + id + '">' + esc(t.desc) + '</textarea></div>' +
+      '<div class="sec" style="justify-content:space-between"><h2>Подзадачи</h2><span class="small muted" style="font-weight:600">' + sd + ' из ' + t.subs.length + '</span></div>' +
+      '<div class="card" style="padding:12px 14px 8px">' + (t.subs.length ? '<div class="bar" style="margin-bottom:6px"><i style="width:' + pct + '%"></i></div>' : '') +
+      t.subs.map(function (s) {
+        return '<div class="sub"><button class="check" style="width:32px" data-a="subtog" data-id="' + id + '" data-sid="' + s.id + '" aria-label="Готово"><span class="ring ' + (s.done ? 'on' : '') + '">' + IC.check + '</span></button>' +
+          '<span style="flex:1;font-size:14px;' + (s.done ? 'color:var(--muted);text-decoration:line-through' : '') + '">' + esc(s.title) + '</span>' +
+          '<button class="x" data-a="subdel" data-id="' + id + '" data-sid="' + s.id + '" aria-label="Удалить подзадачу">' + IC.x + '</button></div>';
+      }).join('') +
+      '<div class="addrow"><label class="sr" for="newsub">Новая подзадача</label><input id="newsub" placeholder="+ Добавить подзадачу" data-enter="subadd" data-id="' + id + '"></div></div>' +
+      '<div class="sec"><h2>Комментарии</h2><span class="count">' + t.comments.length + '</span></div>' +
+      (t.comments.length ? t.comments.map(function (c) {
+        var d = new Date(c.ts);
+        return '<div class="cm"><div class="ava" style="width:34px;height:34px;border-radius:50%;background:var(--accentSoft);color:var(--accentText);font-size:13px">' + esc(c.who.slice(0, 1)) + '</div>' +
+          '<div class="bubble"><div class="small" style="margin-bottom:3px"><b>' + esc(c.who) + '</b> <span class="muted">' + d.getDate() + ' ' + MON[d.getMonth()] + ', ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + '</span></div>' + esc(c.text) + '</div></div>';
+      }).join('') : '<div class="small muted" style="padding:0 4px">Пока нет комментариев</div>') +
+      '<div style="margin:28px 0 20px"><button class="btn danger" data-a="del" data-id="' + id + '">Удалить задачу</button></div>' +
+      '<div class="composer"><label class="sr" for="cmt">Комментарий</label><input id="cmt" placeholder="Написать комментарий…" data-enter="comment" data-id="' + id + '"><button class="send" data-a="comment" data-id="' + id + '" aria-label="Отправить">' + IC.send + '</button></div>';
+  }
+  function vNew() {
+    var d = S.draft;
+    var dates = [['Сегодня', addDays(0)], ['Завтра', addDays(1)], ['Через неделю', addDays(7)], ['Без срока', '']];
+    return '<div style="display:flex;align-items:center;justify-content:space-between"><h1 style="font-size:22px;margin:0">Новая задача</h1><button class="back" data-a="back" aria-label="Закрыть" style="color:var(--muted)">' + IC.x + '</button></div>' +
+      '<label class="sr" for="n-t">Название</label><input id="n-t" class="field ttlinput" style="font-size:19px;border-bottom-color:var(--accent)" placeholder="Что нужно сделать?" value="' + esc(d.title) + '" data-d="title">' +
+      '<label class="sr" for="n-d">Описание</label><textarea id="n-d" class="field" style="padding:10px 0" rows="2" placeholder="Описание, ссылки, детали" data-d="desc">' + esc(d.desc) + '</textarea>' +
+      '<div class="lbl">Направление</div><div class="pick">' + DIRS.map(function (x) { return '<button class="' + (d.dir === x ? 'on' : '') + '" data-a="d" data-k="dir" data-v="' + x + '">' + x + '</button>'; }).join('') + '</div>' +
+      '<div class="lbl">Дедлайн</div><div class="pick">' + dates.map(function (x) { return '<button class="' + (d.due === x[1] ? 'on' : '') + '" data-a="d" data-k="due" data-v="' + x[1] + '">' + x[0] + '</button>'; }).join('') +
+      '<label class="sr" for="n-due">Своя дата</label><input id="n-due" type="date" value="' + d.due + '" data-d="due" style="border:1.5px solid var(--line2);border-radius:10px;min-height:38px;padding:0 10px;background:var(--card)"></div>' +
+      '<div class="lbl">Приоритет</div><div class="seg" style="margin-top:0">' + PRIOS.map(function (x) { return '<button class="' + (d.prio === x[0] ? 'on' : '') + '" data-a="d" data-k="prio" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="lbl">Проект</div><div class="card" style="padding:0 14px"><div class="prop"><label class="sr" for="n-p">Проект</label><select id="n-p" data-d="projectId" style="flex:1;border:0;background:transparent;min-height:46px;font-size:14px"><option value="">Без проекта</option>' + opts(D.projects.map(function (x) { return [x.id, x.name]; }), d.projectId) + '</select></div></div>' +
+      (inTG ? '' : '<div style="margin-top:20px"><button class="btn primary" data-a="create">Создать задачу</button></div>');
+  }
+
+  // ---------- render ----------
+  function render() {
+    var c = cur(), html;
+    if (c.v === 'home') html = vHome();
+    else if (c.v === 'projects') html = vProjects();
+    else if (c.v === 'project') html = vProject(c.id);
+    else if (c.v === 'task') html = vTask(c.id);
+    else if (c.v === 'new') html = vNew();
+    document.getElementById('app').innerHTML = html;
+    if (tg && tg.BackButton) { if (S.stack.length > 1) tg.BackButton.show(); else tg.BackButton.hide(); }
+    if (tg && tg.MainButton && inTG) {
+      if (c.v === 'new') { tg.MainButton.setParams({ text: 'Создать задачу', color: '#5B3FE0', text_color: '#FFFFFF' }); tg.MainButton.show(); }
+      else tg.MainButton.hide();
+    }
+    if (c.v === 'new' && !S.draft.title) { var el = document.getElementById('n-t'); if (el) el.focus(); }
+  }
+
+  function createFromDraft() {
+    var d = S.draft;
+    if (!d.title.trim()) { toast('Напиши название задачи'); return; }
+    var t = { id: uid(), title: d.title.trim(), desc: d.desc, dir: d.dir, prio: d.prio, due: d.due, projectId: d.projectId, status: d.status || 'backlog', subs: [], comments: [], wait: '', created: Date.now() };
+    if (!saveTask(t)) return;
+    D.tasks.push(t); haptic('medium'); S.draft = null; S.stack.pop(); render(); toast('Задача создана');
+  }
+
+  // ---------- events ----------
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-a]'); if (!b) return;
+    var a = b.dataset.a, id = b.dataset.id;
+    if (a === 'tab') tab(b.dataset.v);
+    else if (a === 'back') back();
+    else if (a === 'seg') { S.seg = b.dataset.v; render(); }
+    else if (a === 'dir') { S.dir = b.dataset.v; render(); }
+    else if (a === 'pview') { S.projView = b.dataset.v; render(); }
+    else if (a === 'task') go({ v: 'task', id: id });
+    else if (a === 'project') go({ v: 'project', id: id });
+    else if (a === 'toggle') { var t = task(id); t.status = t.status === 'done' ? 'progress' : 'done'; saveTask(t); haptic(t.status === 'done' ? 'medium' : 'light'); render(); }
+    else if (a === 'new') {
+      var pj = b.dataset.proj ? proj(b.dataset.proj) : null;
+      S.draft = { title: '', desc: '', dir: pj ? pj.dir : (S.dir !== 'all' ? S.dir : 'UA'), prio: 'mid', due: addDays(0), projectId: pj ? pj.id : '', status: b.dataset.st || 'backlog' };
+      go({ v: 'new' });
+    }
+    else if (a === 'd') { S.draft[b.dataset.k] = b.dataset.v; render(); }
+    else if (a === 'create') createFromDraft();
+    else if (a === 'subtog') { var t2 = task(id); var s = t2.subs.find(function (x) { return x.id === b.dataset.sid; }); s.done = !s.done; saveTask(t2); haptic(); render(); }
+    else if (a === 'subdel') { var t3 = task(id); t3.subs = t3.subs.filter(function (x) { return x.id !== b.dataset.sid; }); saveTask(t3); render(); }
+    else if (a === 'comment') addComment(id);
+    else if (a === 'del') confirmThen('Удалить задачу?', function () { D.tasks = D.tasks.filter(function (x) { return x.id !== id; }); Store.del('t_' + id); back(); toast('Задача удалена'); });
+    else if (a === 'newproj') promptThen('Название проекта', function (name) {
+      if (!name) return; D.projects.push({ id: uid(), name: name, dir: S.dir !== 'all' ? S.dir : 'UA', due: '' }); saveProjects(); render();
+    });
+    else if (a === 'delproj') confirmThen('Удалить проект? Задачи останутся без проекта.', function () {
+      D.projects = D.projects.filter(function (x) { return x.id !== id; }); saveProjects();
+      D.tasks.forEach(function (t) { if (t.projectId === id) { t.projectId = ''; saveTask(t); } }); back();
+    });
+  });
+  document.addEventListener('change', function (e) {
+    var el = e.target;
+    if (el.dataset.f) { var t = task(el.dataset.id); t[el.dataset.f] = el.value; saveTask(t); if (el.tagName === 'SELECT' || el.type === 'date') render(); }
+    if (el.dataset.d) { S.draft[el.dataset.d] = el.value; if (el.type === 'date' || el.tagName === 'SELECT') render(); }
+  });
+  document.addEventListener('input', function (e) { var el = e.target; if (el.dataset.d) S.draft[el.dataset.d] = el.value; });
+  document.addEventListener('keydown', function (e) {
+    var el = e.target; if (e.key !== 'Enter' || !el.dataset.enter) return;
+    e.preventDefault();
+    if (el.dataset.enter === 'subadd') {
+      var v = el.value.trim(); if (!v) return; var t = task(el.dataset.id);
+      t.subs.push({ id: uid(), title: v, done: false }); if (!saveTask(t)) { t.subs.pop(); return; } render();
+      var n = document.getElementById('newsub'); if (n) n.focus();
+    }
+    if (el.dataset.enter === 'comment') addComment(el.dataset.id);
+  });
+  function addComment(id) {
+    var el = document.getElementById('cmt'); var v = el && el.value.trim(); if (!v) return;
+    var who = (inTG && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name) || 'Я';
+    var t = task(id); t.comments.push({ id: uid(), who: who, text: v, ts: Date.now() });
+    if (!saveTask(t)) { t.comments.pop(); return; }
+    haptic(); render(); window.scrollTo(0, document.body.scrollHeight);
+  }
+  function confirmThen(msg, fn) { if (inTG && tg.showConfirm) tg.showConfirm(msg, function (ok) { if (ok) fn(); }); else if (window.confirm(msg)) fn(); }
+  function promptThen(msg, fn) { var v = window.prompt(msg); fn(v && v.trim()); }
+
+  if (tg) {
+    tg.BackButton && tg.BackButton.onClick(back);
+    tg.MainButton && tg.MainButton.onClick(createFromDraft);
+  }
+
+  // ---------- boot ----------
+  document.getElementById('app').innerHTML = '<div class="empty">Загружаю задачи…</div>';
+  Store.loadAll(function (vals) {
+    try {
+      if (vals.meta) D.meta = JSON.parse(vals.meta);
+      if (vals.projects) D.projects = JSON.parse(vals.projects);
+      Object.keys(vals).forEach(function (k) { if (k.indexOf('t_') === 0 && vals[k]) D.tasks.push(JSON.parse(vals[k])); });
+    } catch (err) { toast('Ошибка чтения данных'); }
+    if (!D.meta.seeded && !D.tasks.length) seed();
+    render();
+  });
+})();
+</script>
+</body>
+</html>
